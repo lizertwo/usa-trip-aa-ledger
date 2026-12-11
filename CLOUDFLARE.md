@@ -1,11 +1,7 @@
-# Cloudflare Workers deployment
+# Cloudflare Workers 部署
 
-This deployment uses Cloudflare Access to authenticate users, D1 for the shared ledger, and a server-side OpenAI API secret for photo recognition. The public repository contains an empty ledger.
+账本使用 D1 保存共享记录。任何能进入网站的访客都可查看账单及照片，也可新增、修改和删除账单。
 
-1. Create a D1 database named `usa-trip-aa-ledger` in the destination Cloudflare account and copy its database ID.
-2. Connect the GitHub repository to Workers Builds. Use the Worker name `usa-trip-aa-ledger`, root directory `/`, build command `npm run build`, and deploy command `node scripts/deploy-cloudflare.mjs`. Set `LEDGER_D1_ID` to the D1 database ID in the **build** variables before starting the build. The deploy command applies D1 migrations before deploying.
-3. In Zero Trust, enable Access for the Worker's hostname and configure an Allow policy for the two individual email addresses, using an identity provider such as one-time PIN. Remove any broader Allow or Bypass policies. Keep preview URLs disabled. Note the Access team name (the part before `.cloudflareaccess.com`) and application Audience (AUD) tag.
-4. In Worker **Settings → Variables and Secrets**, set runtime variables `ACCESS_TEAM_NAME` and `ACCESS_AUD`. Set `LEDGER_MEMBER_EMAILS` to the comma-separated emails of the two authorized users, and set `OPENAI_API_KEY` as a **Secret**. Keep these values out of GitHub.
-5. Verify authorized and unauthorized sign-in, shared ledger changes, receipt upload and recognition, and each currency's settlement. Enter the initial private expense through the ledger itself.
-
-The application denies access until the Access assertion is cryptographically verified and its email matches the runtime allowlist. The Worker endpoint may exist before configuration, but the ledger routes fail closed.
+1. 使用已配置的 Workers Builds，生产分支为 `main`。构建命令中保留现有的 `LEDGER_D1_ID`。部署命令使用 `node scripts/deploy-cloudflare.mjs`。
+2. 新构建成功后，在 Cloudflare One 的 **Access controls → Applications** 中，将只覆盖账本网址的 Access 应用切换为允许匿名访问。若保留该应用，可使用 **Bypass → Include → Everyone** 规则。先确认目标是账本主机名，再保存。
+3. 在无痕窗口打开账本，验证页面直接显示账本。手动新增测试账单，并在另一个无痕窗口检查同步、分摊和照片。测试完成后删除测试账单。

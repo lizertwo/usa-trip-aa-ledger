@@ -95,18 +95,10 @@ export default function Ledger() {
       data.set("action", action);
       data.set("id", draftId);
       data.set("revision", String(editing?.revision ?? 0));
-      const result = await call<{ amount?: string | null; currency?: Currency | null }>(data);
-      if (action === "identify") {
-        const amount = form.querySelector<HTMLInputElement>('input[name="amount"]');
-        const receiptCurrency = form.querySelector('select[name="currency"]');
-        if (result.amount && amount) amount.value = result.amount;
-        if (result.currency && receiptCurrency instanceof HTMLSelectElement) receiptCurrency.value = result.currency;
-        setNotice(result.amount ? "已填入识别金额，请核对金额和币种后保存。" : "未识别出总金额，请手动填写。");
-      } else {
-        dialog.current?.close();
-        if (action === "save") setCurrency(data.get("currency") as Currency);
-        await refresh();
-      }
+      await call(data);
+      dialog.current?.close();
+      if (action === "save") setCurrency(data.get("currency") as Currency);
+      await refresh();
     } catch (error) {
       setNotice((error as Error).message);
     } finally {
@@ -167,9 +159,7 @@ export default function Ledger() {
             <label>垫付人<select name="payer" defaultValue={editing?.payer ?? "LZE"}>{members.map(person => <option key={person}>{person}</option>)}</select></label>
             <label className="check"><input name="provisional" type="checkbox" defaultChecked={Boolean(editing?.provisional)} /> 暂定垫付</label>
           </div>
-          <label>账单照片<input name="photo" type="file" accept="image/*" /></label>
-          <p className="muted">点击识别会将所选照片发送给 AI。保存前可核对并修改金额。</p>
-          <button className="secondary" type="submit" value="identify" formNoValidate>AI 识别金额</button>
+          <label>账单照片（公开可见）<input name="photo" type="file" accept="image/*" /></label>
           <p role="status">{notice}</p>
           <div className="formActions">
             {editing && <button className="danger" type="submit" value="delete" formNoValidate>删除</button>}

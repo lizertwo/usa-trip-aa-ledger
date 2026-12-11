@@ -4,14 +4,11 @@
 
 ## 本地运行
 
-使用 Node.js 22.13 或更高版本，运行 `npm ci`，按下方说明应用本地 D1 迁移，再运行 `npm run dev`。在本地 Worker 环境配置 `LEDGER_MEMBER_EMAILS` 为逗号分隔的授权邮箱。使用示例账号进行测试。
+使用 Node.js 22.13 或更高版本，运行 `npm ci`，应用本地 D1 迁移，再运行 `npm run dev`。
 
 ## 部署
 
-- 配置 D1 的 `DB` 绑定并应用 `drizzle/` 目录的迁移。
-- 私下配置 `LEDGER_MEMBER_EMAILS` 和用于识别照片的 `OPENAI_API_KEY`。
-- 在 ChatGPT Sites 上部署时，由 Sites 提供登录身份以及站点的项目 ID。改用其他托管服务时，必须先接入可信身份验证，并确保用户请求无法伪造认证身份头。
-- 账本从空数据库开始。成员登录后在网站内录入私人账单。
+Cloudflare Workers 的构建、D1 绑定及公开访问配置请见 [CLOUDFLARE.md](CLOUDFLARE.md)。任何访问账本网址的人都能查看和编辑同一个账本。
 
 ## 框架与平台参考
 
