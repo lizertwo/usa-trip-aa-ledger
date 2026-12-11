@@ -4,5 +4,7 @@ declare namespace Cloudflare {
     BUCKET?: R2Bucket;
     LEDGER_MEMBER_EMAILS?: string;
     OPENAI_API_KEY?: string;
+    ACCESS_TEAM_NAME?: string;
+    ACCESS_AUD?: string;
   }
 }
